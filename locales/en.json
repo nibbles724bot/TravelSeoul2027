@@ -1,4 +1,11 @@
 {
+  "同行人數": "Guests",
+  "類別": "Group",
+  "男": "Male",
+  "女": "Female",
+  "合計": "Total",
+  "大人": "Adults",
+  "小孩": "Children",
   "分房安排": "Room assignments",
   "6 間房・18 人": "6 rooms · 18 guests",
   "2 人房": "2 guests",
@@ -17,7 +24,7 @@
   "15:30 從飯店出發，全程預留約 75–100 分鐘，目標約 17:00 抵達，預留團體報到、退稅與安檢時間；BR155 20:20 起飛。回程詳細步驟也放在第 6 天行程。": "Leave the hotel at 15:30 and allow 75–100 minutes overall, aiming to arrive around 17:00. Leave time for group check-in, tax refunds and security. BR155 departs at 20:20. The detailed return route is also on Day 6.",
   "15:30｜回飯店休息組": "15:30 · Hotel rest group",
   "15:45 往鐘路三街站走，搭 1 號線至鐘路五街站，步行到一隻雞街。": "At 15:45, walk to Jongno 3-ga Station, take Line 1 to Jongno 5-ga and walk to Dakhanmari Alley.",
-  "16 位成人＋2 位 12 歲青少年": "16 adults + two 12-year-olds",
+  "12 位大人＋6 位小孩": "12 adults + 6 children",
   "16:00 兩組會合，療程延後請先通知同行者。": "Both groups meet at 16:00. Notify the others if treatment runs late.",
   "16:00 回聖水站，搭車去首爾林": "16:00 · Return to Seongsu Station for Seoul Forest",
   "16:30 提早到店。若候位久，改問孔陵一隻雞或元祖奶奶一隻雞能否分桌。": "Arrive early at 16:30. If the queue is long, ask Gongneung Dakhanmari or Wonjo Halmeoni Dakhanmari about separate tables.",
@@ -2529,8 +2536,8 @@
       "make a little wish."
     ],
     [
-      "16 位成人＋2 位 12 歲青少年",
-      "16 adults + two 12-year-olds"
+      "12 位大人＋6 位小孩",
+      "12 adults + 6 children"
     ],
     [
       "2027 年政府機關行事曆・人事總處",

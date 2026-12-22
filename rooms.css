@@ -217,3 +217,14 @@
 .room-plan dt, .room-plan dd { margin: 0; padding: 10px 0; }
 .room-plan dt { background: var(--rose-soft); color: var(--rose); font-weight: 700; }
 .room-plan dd + dd { border-left: 1px solid var(--rose-line); }
+
+.rooms-page .guest-count {
+  width: 100%; margin: 24px 0 0; border: 1px solid var(--rose-line);
+  border-collapse: separate; border-spacing: 0; border-radius: 18px;
+  overflow: hidden; background: white; break-inside: avoid;
+}
+.guest-count caption { text-align: left; font-size: 18px; font-weight: 700; padding-bottom: 8px; }
+.rooms-page .guest-count :is(th,td) { padding: 10px 4px; text-align: center; border: 0; font-size: 15px; color: inherit; background: transparent; }
+.guest-count thead, .guest-count tfoot { background: var(--rose-soft); color: var(--rose); font-weight: 700; }
+.rooms-page .guest-count tbody tr + tr > * { border-top: 1px solid var(--rose-line); }
+@media screen and (max-width: 900px) { .rooms-page .guest-count { margin-bottom: calc(80px + env(safe-area-inset-bottom)); } }
