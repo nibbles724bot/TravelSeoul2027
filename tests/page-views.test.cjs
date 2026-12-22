@@ -22,10 +22,12 @@ test('day links open the journey view and keep their own address',()=>{const p=p
 test('a bare prefix or unknown hash falls back to the default view',()=>{assert.deepEqual(page('https://example.test/index.html#day-').visible(),['home','home']);assert.deepEqual(page('https://example.test/index.html#nope').visible(),['home','home'])});
 test('legacy main lodging links redirect to dedicated rooms page',()=>{const p=page('https://example.test/index.html#stay');assert.equal(p.ctx.redirect,'rooms.html#stay')});
 
-test('PJ details remain without room allocations or prices',()=>{
+test('PJ details show room allocations without prices',()=>{
  const html=fs.readFileSync(require('node:path').join(__dirname,'../rooms.html'),'utf8');
  assert.match(html,/明洞 PJ 酒店/);
  assert.match(html,/id="copy-address"/);
- assert.doesNotMatch(html,/room-plan|room-guests|stay-cost|訂單總價/);
+ const rooms=Array.from(html.matchAll(/<dt>([234]) 人房<\/dt><dd>([^<]+)<\/dd><dd>([^<]+)<\/dd>/g),m=>m.slice(1));
+ assert.deepEqual(rooms,[['2','阿君','淑冠'],['3','尹薇','倩滿卿'],['4','品瑄','國南']]);
+ assert.doesNotMatch(html,/stay-cost|訂單總價|NT\$/);
  assert.doesNotMatch(html,/住宿評選|住宿比較|Stanford|data-page-view/);
 });

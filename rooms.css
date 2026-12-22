@@ -208,3 +208,12 @@
   #copy-address, #copy-status, .taxi-open, .taxi-card, .hotel-art { display: none !important; }
   .hotel-hero, .stay-ticket, .stay-details, .actions a { box-shadow: none; background: #fff; }
 }
+
+.room-plan { margin-top: 24px; break-inside: avoid; scroll-margin-top: 140px; }
+.room-plan small { margin-left: auto; color: var(--rose); font-size: 13px; }
+.room-plan dl { margin: 0; border: 1px solid var(--rose-line); border-radius: 18px; overflow: hidden; background: white; }
+.room-plan dl div { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.room-plan dl div + div { border-top: 1px solid var(--rose-line); }
+.room-plan dt, .room-plan dd { margin: 0; padding: 10px 0; }
+.room-plan dt { background: var(--rose-soft); color: var(--rose); font-weight: 700; }
+.room-plan dd + dd { border-left: 1px solid var(--rose-line); }
