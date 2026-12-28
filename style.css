@@ -580,3 +580,4 @@ h3 .flag{margin-left:4px;vertical-align:-3px}
 @media print { #food { break-before:page; } #food .food-grid { gap:10px; } #food .food-grid article { padding:10px; } #food .meal-meta { display:flex; align-items:baseline; gap:8px; } #food .meal-meta p { margin:0; } }
 @media print { #food .food-grid article :is(p,h3,strong) { font-size:10pt; line-height:1.4; margin:3px 0; } #food .food-grid h3 { font-size:12pt; } }
 @media print { .flight-tools, .flight-links, .flight-clock, .airport-jump { display:none !important; } }
+@media print { .pack-tools, .pack-empty { display:none !important; } }

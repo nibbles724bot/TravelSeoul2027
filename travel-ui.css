@@ -250,3 +250,32 @@ body .tab-bar a[aria-current=page],body .tab-bar .tab-more[aria-expanded=true] {
   #airport .airport-date-tag { margin:0; }
   #airport .airport-date-tag small { font-size:14px; color:var(--plum); }
 }
+
+/* Checklist search and status */
+#checklist { scroll-margin-top:10px; }
+#checklist .pack-tools {
+  position:sticky; top:var(--header-height,65px); z-index:4;
+  background:#fffbf8; padding:8px 0 14px;
+}
+#packing #progress-text { margin-bottom:6px; }
+#pack-search {
+  box-sizing:border-box; width:100%; min-height:46px; padding:10px 14px;
+  font:inherit; font-size:16px; border-radius:14px;
+  color:#49353e; background:white; border:1px solid #dec6d0;
+}
+.pack-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:10px; }
+.pack-filters button, .pack-empty button {
+  cursor:pointer; min-height:44px; padding:6px 2px;
+  font:inherit; font-weight:600; font-size:14px;
+  border:1px solid #e9d4dc; background:white; color:var(--plum); border-radius:14px;
+}
+.pack-filters b { font-variant-numeric:tabular-nums; margin-left:2px; }
+.pack-filters [aria-pressed=true] { color:white; background:var(--plum); border-color:var(--plum); }
+#checklist .pack-excluded { display:none; }
+#checklist .pack-complete { border-color:#bcd9ca; background:#f4faf6; }
+#checklist .pack-complete :is(summary,.packing-count) { color:#326248; }
+#checklist .pack-complete .packing-count::before { content:'✓ '; }
+#checklist .check { scroll-margin-top:130px; min-height:48px; }
+#checklist .check input { width:22px; height:22px; accent-color:#38624b; }
+.pack-empty { padding:20px; text-align:center; color:#65545b; }
+.pack-empty button { display:block; padding-inline:18px; margin:12px auto 0; }

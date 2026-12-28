@@ -1190,8 +1190,85 @@ packingGroups.forEach(([title,note,items],groupIndex)=>{
  items.forEach(([id,text])=>{const label=document.createElement('label');label.className='check';const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.packingId=id;checkbox.checked=packed.has(id);const span=document.createElement('span');span.textContent=text;label.append(checkbox,span);details.append(label);
  });list.append(details);
 });
-function progress(){const inputs=[...list.querySelectorAll('input[type="checkbox"]')];const selected=inputs.filter(input=>input.checked).map(input=>input.dataset.packingId);const total=inputs.length;document.querySelector('#progress-bar').style.width=(total?selected.length/total*100:0)+'%';document.querySelector('#progress-text').textContent=`已準備 ${selected.length} / ${total} 項；按個人需求勾選，選配項目可略過。`;list.querySelectorAll('.packing-group').forEach(group=>{const boxes=[...group.querySelectorAll('input')];group.querySelector('.packing-count').textContent=boxes.filter(input=>input.checked).length+' / '+boxes.length;});try{localStorage.setItem(packingKey,JSON.stringify(selected));}catch{}}
-list.addEventListener('change',progress);progress();
+const packSearch = list.querySelector('#pack-search');
+const packFilters = [...list.querySelectorAll('[data-status]')];
+const packEmpty = list.querySelector('.pack-empty');
+const packSections = [...list.querySelectorAll('.packing-group')].map(group => ({
+  group, items: [...group.querySelectorAll('input')], wasOpen: group.open
+}));
+let packStatus = 'all';
+let filtering = false;
+function filterPacking(expand = false) {
+  const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s/g, '');
+  const query = normalize(packSearch.value);
+  const activeFilter = Boolean(query || packStatus !== 'all');
+  const counts = {all: 0, done: 0, pending: 0};
+  for (const section of packSections) {
+    const {group, items} = section;
+    if (!filtering && activeFilter) section.wasOpen = group.open;
+    const titleMatch = normalize(group.querySelector('summary span').textContent).includes(query);
+    let matches = 0;
+    for (const input of items) {
+      const label = input.closest('label');
+      const found = titleMatch || normalize(label.textContent).includes(query);
+      const status = input.checked ? 'done' : 'pending';
+      if (found) {
+        counts.all++;
+        counts[status]++;
+      }
+      const visible = found && (packStatus === 'all' || packStatus === status);
+      label.classList.toggle('pack-excluded', !visible);
+      if (visible) matches++;
+    }
+    group.classList.toggle('pack-excluded', !matches);
+    if (activeFilter && expand) group.open = Boolean(matches);
+    if (filtering && !activeFilter) group.open = section.wasOpen;
+  }
+  filtering = activeFilter;
+  for (const button of packFilters) {
+    button.setAttribute('aria-pressed', String(button.dataset.status === packStatus));
+    button.querySelector('b').textContent = counts[button.dataset.status];
+  }
+  packEmpty.hidden = counts[packStatus] !== 0;
+  if (!packEmpty.hidden) {
+    packEmpty.querySelector('span').textContent = query ? '找不到符合的項目'
+      : packStatus === 'pending' ? '所有項目都已勾選' : '目前還沒有勾選項目';
+  }
+}
+function progress() {
+  const selected = [];
+  let total = 0;
+  for (const {group, items} of packSections) {
+    const checked = items.filter(input => input.checked);
+    selected.push(...checked.map(input => input.dataset.packingId));
+    total += items.length;
+    group.querySelector('.packing-count').textContent = checked.length + ' / ' + items.length;
+    group.classList.toggle('pack-complete', checked.length === items.length);
+  }
+  document.querySelector('#progress-bar').style.width = (total ? selected.length/total*100 : 0) + '%';
+  document.querySelector('#progress-text').textContent = `已準備 ${selected.length} / ${total} 項；按個人需求勾選，選配項目可略過。`;
+  try { localStorage.setItem(packingKey, JSON.stringify(selected)); } catch {}
+  filterPacking();
+}
+function showPackingResults() {
+  filterPacking(true);
+  if (list.getBoundingClientRect().top < 0) {
+    list.scrollIntoView({block: 'start', behavior: 'instant'});
+  }
+}
+packFilters.forEach(button => button.addEventListener('click', () => {
+  packStatus = button.dataset.status;
+  showPackingResults();
+}));
+packEmpty.querySelector('button').onclick = () => {
+  packSearch.value = '';
+  packFilters[0].click();
+  packSearch.focus();
+};
+packSearch.addEventListener('input', showPackingResults);
+document.addEventListener('languagechange', () => filterPacking(true));
+list.addEventListener('change', progress);
+progress();
 const budgetFields=['airfare','hotel','food-budget','transit'];
 function budget(){const values=budgetFields.map(id=>{const n=Number(document.getElementById(id).value);return Number.isFinite(n)?Math.max(0,n):0});const total=values.reduce((a,b)=>a+b,0);const fmt=n=>'NT$ '+n.toLocaleString('en-US',{maximumFractionDigits:3});document.getElementById('total-twd').value='NT$ '+Math.round(total).toLocaleString('en-US');document.querySelectorAll('.budget-segment').forEach((el,i)=>el.style.width=(total?values[i]/total*100:0)+'%');document.getElementById('budget-bar').setAttribute('aria-label','預算比例：'+budgetFields.map((id,i)=>document.getElementById(id).closest('label').innerText.trim()+' '+fmt(values[i])).join('、'));}
 document.querySelectorAll('.budget input').forEach(i=>i.addEventListener('input',budget));budget();
