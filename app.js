@@ -1308,3 +1308,17 @@ function setupExitFinder(box) {
   reset();
 }
 document.querySelectorAll('.exit-finder').forEach(setupExitFinder);
+
+const mealFilters = document.querySelector('.meal-filters');
+mealFilters.hidden = false;
+mealFilters.addEventListener('click', event => {
+  const selected = event.target.closest('button[data-filter]');
+  if (!selected) return;
+  const day = selected.dataset.filter;
+  mealFilters.querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-pressed', String(button === selected));
+  });
+  document.querySelectorAll('[data-meal-day]').forEach(card => {
+    card.classList.toggle('meal-filtered', day !== 'all' && card.dataset.mealDay !== day);
+  });
+});

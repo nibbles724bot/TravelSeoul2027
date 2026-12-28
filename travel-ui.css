@@ -169,3 +169,34 @@ body .tab-bar a[aria-current=page],body .tab-bar .tab-more[aria-expanded=true] {
   .converter button { padding-inline:8px; font-size:13px; }
   .exit-shortcuts button { padding-inline:9px; }
 }
+
+/* Dining guide */
+.meal-filters:not([hidden]) {
+  display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px;
+  position:sticky; top:var(--header-height,65px); z-index:4;
+  background:#fffbf8; padding:12px 0; margin:10px 0;
+}
+.meal-filters button {
+  min-height:56px; font:inherit; font-weight:700; font-size:15px;
+  line-height:1.35; color:#663d4c; background:white; border:1px solid #ebd5de;
+  cursor:pointer; border-radius:14px; padding:6px 0;
+}
+.meal-filters span { display:block; font-size:11px; }
+.meal-filters [aria-pressed=true] { color:white; background:var(--plum); border-color:var(--plum); }
+#food .food-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:0; }
+#food .food-grid article { display:flex; flex-direction:column; background:white; border:1px solid #ead8df; padding:18px; border-radius:20px; box-shadow:0 4px 14px #60334508; transform:none; }
+#food article.meal-filtered { display:none; }
+.meal-meta, .meal-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+#food .meal-meta strong { padding:4px 10px; color:var(--plum); background:#fbe6ee; border-radius:10px; font-variant-numeric:tabular-nums; }
+#food .meal-meta .eyebrow { background:none; padding:0; margin:0; color:#725c65; font-size:14px; }
+#food .food-grid h3 { margin:14px 0 6px; font-size:19px; font-weight:700; }
+#food .food-grid h3+p { margin:0 0 16px; line-height:1.75; font-size:15px; color:#5c5155; }
+#food .meal-actions { margin-top:auto; padding-top:12px; border-top:1px solid #f1e6eb; justify-content:space-between; }
+#food .meal-actions a { display:inline-flex; align-items:center; min-height:44px; font-size:14px; font-weight:600; color:var(--plum); }
+#food .meal-actions .map { background:#38624b; border:0; color:white; border-radius:12px; padding:8px 12px; text-decoration:none; margin:0; }
+@media(max-width:700px) {
+  #food .food-grid { grid-template-columns:1fr; }
+  .meal-filters:not([hidden]) { gap:4px; }
+  .meal-filters button { font-size:13px; border-radius:10px; }
+  .meal-filters span { font-size:10px; }
+}
