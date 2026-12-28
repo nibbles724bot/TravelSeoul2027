@@ -856,6 +856,31 @@ function renderMap(d){
  function layout(){leaders.clearLayers();const projected=points.map(p=>map.latLngToLayerPoint(p));const offsets=spreadRouteLabels(projected);markers.forEach((marker,i)=>{const o=offsets[i];marker.setIcon(L.divIcon({className:'route-pin',html:`<span>${stops[i].index+1}</span>`,iconSize:[28,28],iconAnchor:[14-o.x,14-o.y],popupAnchor:[o.x,o.y-14]}));if(Math.hypot(o.x,o.y)>1){const end=map.layerPointToLatLng([projected[i].x+o.x,projected[i].y+o.y]);L.polyline([points[i],end],{color:'#665b4d',weight:1.5,opacity:.8,interactive:false}).addTo(leaders);}});}
  map.on('zoomend resize',layout);layout();
 }
+const dayTools = document.querySelector('.day-tools');
+const stopPicker = document.getElementById('jump-stop');
+function jumpToDayItem(target) {
+  if (!target) return;
+  if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+  target.focus({preventScroll: true});
+  target.scrollIntoView({block: 'start', behavior: 'instant'});
+}
+document.getElementById('show-dates').onclick = () => {
+  tabs.children[active].focus({preventScroll: true});
+  tabs.scrollIntoView({block: 'start', behavior: 'instant'});
+};
+document.getElementById('show-route').onclick = () => jumpToDayItem(panel.querySelector('.route-section'));
+stopPicker.onchange = () => {
+  const index = stopPicker.selectedIndex - 1;
+  stopPicker.selectedIndex = 0;
+  if (index >= 0) jumpToDayItem(panel.querySelectorAll('.stop')[index]);
+};
+function updateDayTools(index) {
+  dayTools.querySelector('#show-dates span').textContent = 'DAY 0' + (index + 1);
+  stopPicker.replaceChildren(new Option('跳到行程', ''), ...days[index].stops.map(
+    ([time, title], n) => new Option(time + '  ' + title, String(n))
+  ));
+  dayTools.hidden = false;
+}
 const dayLinks = document.querySelectorAll('.day-links button');
 function updateDayLinks(index) {
   dayLinks.forEach(button => {
@@ -879,7 +904,7 @@ dayLinks.forEach(button => {
 });
 // Each day has its own address, #day-1 to #day-6, so a link can open a single day.
 function dayFromHash(){const m=/^#day-(\d+)$/.exec(location.hash);const i=m?Number(m[1])-1:-1;return days[i]?i:null}
-let active=0;function selectDay(i,focus=false){active=i;if(location.hash==='#journey'||/^#day-\d+$/.test(location.hash)){const hash='#day-'+(i+1);if(location.hash!==hash)history.replaceState(history.state,'',location.pathname+location.search+hash)}tabs.querySelectorAll('button').forEach((b,n)=>{b.setAttribute('aria-selected',String(n===i));b.tabIndex=n===i?0:-1});if(routeMap){routeMap.stop();routeMap.remove();routeMap=null;}panel.innerHTML=dayHTML(days[i],i);panel.setAttribute('aria-labelledby',`tab-${i}`);renderMap(days[i]);updateDates();updateDayLinks(i);
+let active=0;function selectDay(i,focus=false){active=i;if(location.hash==='#journey'||/^#day-\d+$/.test(location.hash)){const hash='#day-'+(i+1);if(location.hash!==hash)history.replaceState(history.state,'',location.pathname+location.search+hash)}tabs.querySelectorAll('button').forEach((b,n)=>{b.setAttribute('aria-selected',String(n===i));b.tabIndex=n===i?0:-1});if(routeMap){routeMap.stop();routeMap.remove();routeMap=null;}panel.innerHTML=dayHTML(days[i],i);panel.setAttribute('aria-labelledby',`tab-${i}`);renderMap(days[i]);updateDates();updateDayLinks(i);updateDayTools(i);
   const dayPDF = document.getElementById('print-day');
   dayPDF.href = 'print/day-' + (i + 1) + '.pdf?v=sparex3';
   dayPDF.querySelector('b').textContent = 'DAY ' + String(i + 1).padStart(2, '0') + ' 行程';

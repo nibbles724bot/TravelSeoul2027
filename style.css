@@ -573,3 +573,4 @@ h3 .flag{margin-left:4px;vertical-align:-3px}
 .spots-section .line-SBD{background:#d4003b;font-size:10px}
 @media(max-width:700px){.se-grid{grid-template-columns:minmax(0,1fr)}}
 @media print{.se-card{box-shadow:none;break-inside:avoid}}
+@media print { .day-tools { display: none !important; } }

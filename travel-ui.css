@@ -66,3 +66,36 @@ body .tab-bar a[aria-current=page],body .tab-bar .tab-more[aria-expanded=true] {
   body header #main-navigation { gap:4px; justify-content:center; }
   body header #main-navigation a { padding-inline:10px; }
 }
+
+/* Keep the day's stops and route in reach on long itineraries. */
+#journey .day-tools:not([hidden]) {
+  position: sticky; top: var(--header-height, 66px); z-index: 8;
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 6px; padding: 8px 0; background: #fffbf8;
+  margin-bottom: 8px; border-bottom: 1px solid #efdee4;
+}
+.day-tools :is(button,select) {
+  min-width: 0; min-height: 44px; padding: 0 12px; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 700;
+  color: var(--plum); background: var(--petal); border: none; border-radius: 12px;
+}
+.day-tools select { width:100%; font-size:16px; background:#fff; border:1px solid #e5cad3; color:#49383f; }
+.day-tools #show-route { color: white; background: #416654; }
+#journey :is(.stop,.route-section,.day-tabs) { scroll-margin-top:56px; }
+#journey .stop h4 { font-weight: 700; line-height:1.45; }
+#journey .stop p { font-size:15px; line-height:1.8; color:#50454a; }
+#journey .stop .transit-note {
+  background:#f0f5ef; color:#365544; border:0; border-radius:12px;
+  padding:10px 12px; font-size:14px; line-height:1.75; margin:12px 0;
+}
+#journey .stop .map { display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; border-radius:12px; }
+#journey .stop time { font-size:13px; color:var(--plum); font-weight:700; font-variant-numeric:tabular-nums; }
+#journey .stop:focus .stop-marker > span { background:var(--plum); color:white; border-color:var(--plum); }
+#journey .stop:focus-visible, #journey .route-section:focus-visible { outline:2px solid #be8297; outline-offset:4px; border-radius:10px; }
+@media (max-width:600px) {
+  #journey .stop { grid-template-columns:42px minmax(0,1fr); column-gap:10px; }
+  #journey .stop h4 { font-size:18px; }
+  #journey .day-layout { padding:18px 12px; }
+  .day-tools :is(button,select) { padding-inline:8px; }
+}
+#journey .route-section { isolation: isolate; }
