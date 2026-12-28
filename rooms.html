@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fffaf8"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="bunny days"><title>住宿資訊｜bunny days 首爾旅行</title><meta name="description" content="明洞 PJ 酒店入住時間、地址與交通。"><link rel="icon" href="favicon.svg?v=sakura-1" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="style.css?v=pdf-1"><link rel="stylesheet" href="rooms.css?v=guests18"><link rel="stylesheet" href="i18n.css?v=menu-3"><script src="i18n.js?v=guests18" defer></script></head><body class="rooms-page"><header><a class="brand" href="index.html"><span class="bunny-mark">×</span> bunny days<span class="brand-small">首爾旅行手帳</span></a><nav aria-label="主選單"><a href="index.html#journey">六日行程</a><a href="rooms.html" aria-current="page">住宿資訊</a><a href="index.html#apps">韓國 App</a><a href="wishlist.html">行程許願池</a><a href="index.html#emergency">緊急救援</a></nav><button class="print secondary" onclick="window.print()">列印住宿資訊</button></header>
+<link rel="stylesheet" href="style.css?v=pdf-1"><link rel="stylesheet" href="rooms.css?v=guests18"><link rel="stylesheet" href="i18n.css?v=menu-3"><script src="i18n.js?v=guests18" defer></script><link rel="stylesheet" href="travel-ui.css?v=spring1" media="screen"></head><body class="rooms-page"><header><a class="brand" href="index.html"><span class="bunny-mark">×</span> bunny days<span class="brand-small">首爾旅行手帳</span></a><nav aria-label="主選單"><a href="index.html#journey">六日行程</a><a href="rooms.html" aria-current="page">住宿資訊</a><a href="index.html#apps">韓國 App</a><a href="wishlist.html">行程許願池</a><a href="index.html#emergency">緊急救援</a></nav><button class="print secondary" onclick="window.print()">列印住宿資訊</button></header>
 <main>
   <section class="section rooms-intro" id="compare" aria-labelledby="hotel-title">
     <div class="hotel-hero">
@@ -23,6 +23,7 @@
       </svg>
     </div>
 
+    <div class="stay-jumps"><a href="#room-plan">分房安排</a><a href="#guest-count">同行人數</a></div>
     <div class="stay-ticket" aria-label="入住與退房">
       <div class="ticket-side"><span>入住 CHECK-IN</span><strong>4/2（五）</strong><small>2027 · 15:00 起</small></div>
       <div class="ticket-nights" aria-hidden="true"><span>5 晚</span></div>
@@ -53,7 +54,7 @@
         <div><dt>4 人房</dt><dd>品瑄</dd><dd>國南</dd></div>
       </dl>
     </div>
-    <table class="guest-count">
+    <table id="guest-count" class="guest-count">
       <caption>同行人數</caption>
       <thead><tr><th scope="col">類別</th><th scope="col">男</th><th scope="col">女</th><th scope="col">合計</th></tr></thead>
       <tbody>
