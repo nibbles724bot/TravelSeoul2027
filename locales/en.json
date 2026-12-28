@@ -1,4 +1,9 @@
 {
+  "清空": "Clear",
+  "兩欄都可輸入。以 NT$1 ≈ ₩40 試算，非即時匯率。": "Enter either amount. Estimate only, NT$1 ≈ ₩40.",
+  "地鐵出口查詢": "Station exits",
+  "輸入站名或地點": "Station or destination",
+  "查無符合的出口，請換個關鍵字。": "No matching exits. Try another keyword.",
   "切換日期": "Change day",
   "跳到行程": "Jump to stop",
   "路線圖": "Map",

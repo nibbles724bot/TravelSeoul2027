@@ -132,3 +132,40 @@ body .tab-bar a[aria-current=page],body .tab-bar .tab-more[aria-expanded=true] {
   #home .trip-meta { margin-top:8px; }
   #home .hero-art { max-width:290px; }
 }
+
+/* Currency and station lookup */
+.converter, .exit-finder {
+  background:white; padding:clamp(14px,3vw,22px); border:1px solid #edd3db;
+  border-radius:20px; box-shadow:0 4px 14px #65314309;
+}
+.converter { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.converter .won-chips,.converter .small { grid-column:1/-1; margin:0; }
+.converter .won-input { border-width:1px; border-radius:14px; }
+.converter .won-field:nth-child(2) .won-input { background:#f1f7f2; border-color:#c7ded0; }
+.converter .won-field:nth-child(2) b { color:#38624b; }
+.converter input[aria-invalid=true] { color:#ae1b36; text-decoration:underline wavy; }
+.converter .won-clear { border:none; cursor:pointer; padding:8px; }
+.converter button,.exit-shortcuts button {
+  min-height:44px; font-size:14px; font-weight:600; border-width:1px;
+}
+.exit-finder { margin:18px 0; }
+.exit-finder label { display:grid; gap:10px; font-weight:700; }
+.exit-finder input {
+  width:100%; min-width:0; padding:12px 14px; border:1px solid #e3c7cf;
+  background:#fff9fa; font:inherit; font-size:16px; font-weight:400; border-radius:12px;
+}
+.exit-shortcuts { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+.exit-shortcuts button {
+  color:var(--plum); background:#fbeaf0; border:0; border-radius:12px;
+  padding:6px 12px; cursor:pointer;
+}
+.exit-shortcuts button:is(:hover,:focus-visible) { background:var(--plum); color:white; }
+.exit-finder .se-grid:not(:empty) { margin-top:14px; }
+.exit-finder .line { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; color:white; font-size:12px; }
+.exit-finder .se-exit { min-height:44px; display:grid; grid-auto-flow:column; place-content:center; }
+@media(max-width:600px) {
+  .converter { grid-template-columns:minmax(0,1fr); }
+  .converter .won-chips { gap:6px; }
+  .converter button { padding-inline:8px; font-size:13px; }
+  .exit-shortcuts button { padding-inline:9px; }
+}

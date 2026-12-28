@@ -1236,3 +1236,75 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateDepa
 // Seoul spots: category chips scroll to their group without changing the page view hash.
 document.querySelectorAll('.spot-chip').forEach(chip=>chip.addEventListener('click',()=>{const target=document.getElementById(chip.dataset.spotTarget);if(target)target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}));
 (()=>{let opened=[];addEventListener('beforeprint',()=>{opened=[...document.querySelectorAll('details.prep-fold:not([open])')];opened.forEach(d=>d.open=true)});addEventListener('afterprint',()=>{opened.forEach(d=>d.open=false);opened=[]})})();
+
+// The estimate uses the same reference rate as the printed price table.
+function setupConverter() {
+  const krw = document.getElementById('krw-value');
+  const twd = document.getElementById('twd-value');
+  const format = new Intl.NumberFormat('en-US', {maximumFractionDigits: 3});
+  const rate = 40;
+  function convert(source) {
+    const target = source === krw ? twd : krw;
+    const raw = source.value.normalize('NFKC').replace(/[,\s]/g, '');
+    const valid = source === krw ? /^\d+$/ : /^(?:\d+\.?\d*|\.\d+)$/;
+    const ok = valid.test(raw);
+    source.setAttribute('aria-invalid', String(raw !== '' && !ok));
+    target.removeAttribute('aria-invalid');
+    target.value = ok ? format.format(source === krw ? Number(raw) / rate : Math.round(Number(raw) * rate)) : '';
+  }
+  for (const input of [krw,twd]) {
+    input.addEventListener('input', () => convert(input));
+    input.addEventListener('focus', () => input.select());
+  }
+  document.querySelectorAll('.converter [data-amount]').forEach(button => {
+    button.onclick = () => {
+      krw.value = format.format(Number(button.dataset.amount));
+      convert(krw);
+    };
+  });
+  document.querySelector('.converter .won-clear').onclick = () => {
+    krw.value = '';
+    convert(krw);
+    krw.focus();
+  };
+}
+setupConverter();
+
+// Both screens share the station guide and its NAVER links.
+const exitCards = [...document.querySelectorAll('#spots-station-exits .se-card')];
+function setupExitFinder(box) {
+  const input = box.querySelector('input');
+  const shortcuts = box.querySelector('.exit-shortcuts');
+  const results = box.querySelector('.se-grid');
+  const empty = box.querySelector('[role=status]');
+  const normalize = text => text.normalize('NFKC').replace(/\s/g, '').toLowerCase();
+  function show(cards) {
+    results.replaceChildren(...cards.map(card => card.cloneNode(true)));
+    empty.hidden = cards.length !== 0 || !input.value.trim();
+  }
+  function search() {
+    const query = normalize(input.value);
+    show(query ? exitCards.filter(card => normalize(card.textContent).includes(query)) : []);
+  }
+  function reset() {
+    shortcuts.replaceChildren();
+    for (const card of exitCards) {
+      const title = card.querySelector('h4').cloneNode(true);
+      title.querySelectorAll('span').forEach(el => el.remove());
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = title.textContent.trim();
+      button.onclick = () => {
+        input.value = button.textContent;
+        show([card]);
+      };
+      shortcuts.append(button);
+    }
+    input.value = '';
+    show([]);
+  }
+  input.addEventListener('input', search);
+  document.addEventListener('languagechange', reset);
+  reset();
+}
+document.querySelectorAll('.exit-finder').forEach(setupExitFinder);
