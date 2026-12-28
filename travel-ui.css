@@ -200,3 +200,53 @@ body .tab-bar a[aria-current=page],body .tab-bar .tab-more[aria-expanded=true] {
   .meal-filters button { font-size:13px; border-radius:10px; }
   .meal-filters span { font-size:10px; }
 }
+
+/* Airport directions */
+#airport[data-trip]:not([data-trip="airport"]) > :is(.airport-heading,.airport-route,.airport-section-heading,.airport-steps,.airport-timing-note,.airport-notes),
+#airport[data-trip]:not([data-trip="airport-return"]) > .airport-return,
+#airport[data-trip]:not([data-trip="airport-card"]) > .transit-card-guide { display:none; }
+#airport[data-trip="airport-return"] > .airport-return,
+#airport[data-trip="airport-card"] > .transit-card-guide { display:block; margin:0; }
+#airport .flight-tools h2 { font-size:26px; font-weight:700; margin:0 0 14px; }
+.flight-switch { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:22px; }
+.flight-switch a {
+  display:grid; align-content:center; gap:2px; text-align:center; color:#654b55;
+  background:#fff; border:1px solid #ecd4df; border-radius:16px;
+  font-size:16px; font-weight:700; text-decoration:none; padding:10px 2px;
+}
+.flight-switch small { font-size:12px; font-weight:500; }
+.flight-switch [aria-current] { background:var(--plum); border-color:var(--plum); color:white; }
+#airport .flight-clock {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); list-style:none;
+  padding:16px 4px; margin:0 0 18px; border-radius:18px; background:#fae8ed;
+}
+#airport .flight-clock li { display:grid; gap:4px; align-content:start; text-align:center; font-size:13px; padding:0 2px; margin:0; color:#644753; }
+#airport .flight-clock li+li { border-left:1px solid #e7c8d5; }
+.flight-clock time { color:var(--plum); font-weight:700; font-size:clamp(16px,4.5vw,22px); font-variant-numeric:tabular-nums; }
+.flight-links { display:flex; gap:8px; margin:20px 0; flex-wrap:wrap; }
+.flight-links a, #journey .airport-jump {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  padding:6px 14px; border-radius:14px; background:var(--petal); color:var(--plum);
+  font-size:14px; text-decoration:none; font-weight:700;
+}
+#journey .airport-jump::after { content:' →'; margin-left:6px; }
+#airport:not([data-trip="airport"]) .flight-links [href="#day-1"],
+#airport:not([data-trip="airport-return"]) .flight-links [href="#day-6"] { display:none; }
+@media(max-width:600px) {
+  #airport { padding:22px 16px 40px; }
+  #airport .airport-return-heading { margin:0 0 14px; }
+  #airport .airport-heading h2, #airport .airport-return-heading h3 { font-size:22px; }
+  #airport .flight-links a { flex:1; padding-inline:4px; font-size:13px; }
+}
+#airport .airport-return-time { display:none; }
+#airport .airport-return-heading { display:block; }
+#airport .airport-stations li p, #airport .airport-return > p { font-size:14px; color:#584c55; }
+#airport .airport-timing-note { font-size:14px; line-height:1.7; }
+#airport .airport-heading .eyebrow, #airport .airport-title-break { display:none; }
+#airport .airport-heading h2 { margin:0; font-weight:700; }
+@media (max-width:600px) {
+  #airport .airport-heading { gap:10px; margin-bottom:16px; }
+  #airport .airport-heading h2 { font-size:clamp(18px,5vw,22px); }
+  #airport .airport-date-tag { margin:0; }
+  #airport .airport-date-tag small { font-size:14px; color:var(--plum); }
+}
