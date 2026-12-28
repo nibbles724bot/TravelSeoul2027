@@ -49,7 +49,7 @@ body .tab-bar a[aria-current=page],body .tab-bar .tab-more[aria-expanded=true] {
   #journey .weather-disclosure summary { padding:10px 14px; min-height:44px; }
   #journey .journey-overview .eyebrow { display:none; }
   #journey .journey-overview h2 { margin-top:0; }
-  #home .hero-copy { gap:4px; }
+  #home .hero-copy { row-gap: 0; }
   #journey .journey-print { margin:0 0 10px; }
 }
 @media (max-width:600px) {
@@ -99,3 +99,36 @@ body .tab-bar a[aria-current=page],body .tab-bar .tab-more[aria-expanded=true] {
   .day-tools :is(button,select) { padding-inline:8px; }
 }
 #journey .route-section { isolation: isolate; }
+
+/* Home shortcuts use the same destination labels as the main menu. */
+#home .home-tools {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  width: 100%; max-width: 420px; margin: 22px 0 0; gap: 6px;
+}
+#home .home-tools a {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  text-align: center; padding: 8px 0; text-decoration: none;
+  color: #49383f; font-size: 13px; line-height: 1.4; font-weight: 600;
+  border-radius: 14px; overflow-wrap: anywhere;
+}
+.home-tools svg {
+  box-sizing: content-box; width: 23px; height: 23px; padding: 11px;
+  border-radius: 16px; stroke: #755397; background: #eee8f8;
+  stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none;
+}
+.home-tools a:nth-child(2) svg { color:#396559; stroke:currentColor; background:#e0f1e6; }
+.home-tools a:nth-child(3) svg { stroke:#86531e; background:#ffedcd; }
+.home-tools a:last-child svg { stroke:#af3554; background:#fce0e6; }
+#home .home-tools a:is(:hover,:focus-visible) { background: white; box-shadow: 0 3px 12px #75385218; }
+#route-map[aria-busy=true] { display:grid; place-items:center; background:#f6efef; }
+#route-map[aria-busy=true]::before { content:''; width:24px; height:24px; border:3px solid #edd3db; border-top-color:var(--plum); border-radius:50%; animation:map-spin 1s linear infinite; }
+@keyframes map-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { #route-map[aria-busy=true]::before { animation:none; } }
+@media (max-width:600px) {
+  #home .home-tools { margin:10px auto 0; }
+  #home .hero-copy { width:100%; min-width:0; }
+  #home .spring-badge, #home .button { margin-block:0; }
+  #home .intro { margin-bottom:12px; }
+  #home .trip-meta { margin-top:8px; }
+  #home .hero-art { max-width:290px; }
+}

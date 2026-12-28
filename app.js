@@ -840,10 +840,54 @@ function routeURL(d){const points=d.stops.slice(d.sharedFrom ?? 0).filter(s=>s[3
 let routeMap;
 // Separate labels in screen pixels so nearby stops remain readable at every zoom.
 function spreadRouteLabels(points){const placed=[];return points.map(point=>{let chosen=point;for(let ring=0;ring<100;ring++){const count=ring?ring*8:1;let found=false;for(let slot=0;slot<count;slot++){const angle=slot/count*Math.PI*2;const candidate={x:point.x+Math.cos(angle)*ring*38,y:point.y+Math.sin(angle)*ring*38};if(placed.every(p=>Math.hypot(candidate.x-p.x,candidate.y-p.y)>=36)){chosen=candidate;found=true;break;}}if(found)break;}placed.push(chosen);return {x:chosen.x-point.x,y:chosen.y-point.y};});}
-function renderMap(d){
+// Only request Leaflet when the active route approaches the viewport.
+let leafletReady, routeObserver;
+function loadLeaflet() {
+  if (leafletReady) return leafletReady;
+  const base = 'https://unpkg.com/leaflet@1.9.4/dist/';
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = base + 'leaflet.css';
+  const js = document.createElement('script');
+  js.src = base + 'leaflet.js';
+  leafletReady = Promise.all([css, js].map(el => new Promise((resolve, reject) => {
+    el.onload = resolve;
+    el.onerror = reject;
+    document.head.append(el);
+  }))).catch(() => {
+    css.remove();
+    js.remove();
+    leafletReady = null;
+    throw new Error('Leaflet unavailable');
+  });
+  return leafletReady;
+}
+function renderMap(d) {
+  routeObserver?.disconnect();
+  const container = document.getElementById('route-map');
+  if (!container || document.getElementById('journey').hidden) return;
+  async function showRoute() {
+    container.setAttribute('aria-busy', 'true');
+    try {
+      await loadLeaflet();
+      container.removeAttribute('aria-busy');
+      if (container.isConnected) drawRoute(d);
+    } catch {
+      container.removeAttribute('aria-busy');
+      container.innerHTML = '<p class="map-fallback">地圖暫時無法載入，請使用上方路線連結或各站 NAVER 連結。</p>';
+    }
+  }
+  if (!window.IntersectionObserver) return showRoute();
+  routeObserver = new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting || !container.isConnected) return;
+    observer.disconnect();
+    showRoute();
+  }, {rootMargin: '600px 0px'});
+  routeObserver.observe(container);
+}
+function drawRoute(d){
  if(document.getElementById('journey')?.hidden)return;
  if(routeMap){routeMap.remove();routeMap=null;}
- if(!window.L){document.getElementById('route-map').innerHTML='<p class="map-fallback">地圖暫時無法載入，請使用上方路線連結或各站 NAVER 連結。</p>';return;}
  const map=routeMap=L.map('route-map',{scrollWheelZoom:false}).setView([37.55,126.99],12);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
  const stops=d.coords.flatMap((p,n)=>p[0]===null?[]:[{point:p,index:n}]);
