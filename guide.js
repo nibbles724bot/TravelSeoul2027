@@ -90,6 +90,7 @@
   }
   function edit(entry) {
     editing = entry;
+    byId('show-place').hidden = !entry.korean;
     byId('entry-title').textContent = tr(entry.title);
     byId('entry-info').textContent = details(entry);
     byId('copy-destination').hidden = entry.kind === '清單';
@@ -98,6 +99,53 @@
     editor.showModal();
     editor.scrollTop = 0;
   }
+  const card = byId('place-card');
+  const mode = byId('place-mode');
+  const speech = window.speechSynthesis;
+  const requests = ['여기까지 어떻게 가나요?', '이 근처로 가 주세요.', '여기까지 걸어서 얼마나 걸리나요?', '여기서 만나요.'];
+  let reading;
+  function stopReading() {
+    if (!reading) return;
+    reading = null;
+    speech.cancel();
+  }
+  function setRequest() {
+    stopReading();
+    byId('place-request').textContent = requests[mode.selectedIndex];
+    byId('place-message').textContent = '';
+  }
+  mode.onchange = setRequest;
+  card.addEventListener('close',stopReading);
+  byId('show-place').onclick = () => {
+    const name = editing.korean;
+    const term = encodeURIComponent(name);
+    byId('place-context').textContent = tr(editing.title);
+    byId('place-name').textContent = name;
+    byId('place-kakao').href = 'https://map.kakao.com/link/search/' + term;
+    byId('place-google').href = 'https://www.google.com/maps/search/?api=1&query=' + term;
+    mode.selectedIndex = 0;
+    setRequest();
+    card.showModal();
+    card.scrollTop = 0;
+  };
+  byId('speak-place').onclick = () => {
+    stopReading();
+    const message = byId('place-message');
+    message.textContent = '';
+    const fallback = () => {
+      message.textContent = tr('無法朗讀，請直接出示韓文卡片。');
+      reading = null;
+    };
+    if (!speech || !window.SpeechSynthesisUtterance) return fallback();
+    const line = new SpeechSynthesisUtterance(editing.korean + '. ' + requests[mode.selectedIndex]);
+    reading = line;
+    line.lang = 'ko-KR';
+    line.rate = 0.85;
+    line.onerror = () => { if (reading === line) fallback(); };
+    line.onend = () => { if (reading === line) reading = null; };
+    try { speech.speak(line); } catch { fallback(); }
+  };
+
   function pencil(entry) {
     const button = action('✎', () => edit(entry), 'book-pencil');
     button.dataset.note = noteKey(entry);

@@ -83,7 +83,7 @@
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 10000);
           try {
-            const response = await fetch(`locales/${next}.json?v=book2`, { credentials: 'same-origin', signal: controller.signal });
+            const response = await fetch(`locales/${next}.json?v=route3`, { credentials: 'same-origin', signal: controller.signal });
             if (!response.ok) throw new Error('locale');
             cache.set(next, await response.json());
           } finally { clearTimeout(timeout); }

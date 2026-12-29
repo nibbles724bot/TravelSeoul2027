@@ -395,3 +395,26 @@ html:has(.book-dialog[open]) { overflow:hidden; }
   #guide-kinds { display:flex; overflow-x:auto; flex-shrink:0; }
   #guide-kinds button { white-space:nowrap; }
 }
+
+#show-place, #speak-place, #place-mode {
+  width:100%; margin-top:10px; min-height:46px; border-radius:12px;
+}
+#show-place { background:#e6f1e8; color:#21583e; border-color:#cbdfcf; }
+#place-mode {
+  display:block; border:1px solid #dabfca; background:white;
+  font:inherit; font-size:16px; padding:8px; color:inherit;
+}
+#place-context { margin:10px 0; font-size:15px; }
+#place-sign {
+  margin:12px 0 18px; padding:24px 12px; text-align:center;
+  border-radius:16px; color:#fff; background:#214738;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+#place-name { font:700 clamp(28px,8vw,40px)/1.35 system-ui; }
+#place-request { font:500 21px/1.5 system-ui; margin:16px 0 0; color:inherit; }
+#place-card a {
+  flex:1; text-align:center; font-size:14px; padding:12px 0;
+  border:1px solid #dac4cc; border-radius:12px; color:var(--plum);
+}
+#speak-place { background:var(--plum); color:white; }
+#place-message { margin:10px 0; }
