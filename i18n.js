@@ -10,6 +10,7 @@
   const cache = new Map();
   const names = { 'zh-Hant': '繁體中文', ko: '한국어', en: 'English' };
   const dayNames = { en: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ko: ['일','월','화','수','목','금','토'] };
+  window.guideTranslate = translate;
   function translate(source) {
     if (language === 'zh-Hant') return source;
     const trimmed = source.trim();
@@ -82,7 +83,7 @@
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 10000);
           try {
-            const response = await fetch(`locales/${next}.json?v=pack7`, { credentials: 'same-origin', signal: controller.signal });
+            const response = await fetch(`locales/${next}.json?v=guide1`, { credentials: 'same-origin', signal: controller.signal });
             if (!response.ok) throw new Error('locale');
             cache.set(next, await response.json());
           } finally { clearTimeout(timeout); }

@@ -279,3 +279,54 @@ body .tab-bar a[aria-current=page],body .tab-bar .tab-more[aria-expanded=true] {
 #checklist .check input { width:22px; height:22px; accent-color:#38624b; }
 .pack-empty { padding:20px; text-align:center; color:#65545b; }
 .pack-empty button { display:block; padding-inline:18px; margin:12px auto 0; }
+
+/* Search and saved places */
+#find-open:not([hidden]), .guide-heart, #guide-close {
+  display:inline-grid; place-items:center; width:44px; height:44px; flex:none;
+  background:#fff4f7; border:1px solid #efd5de; border-radius:50%;
+  color:var(--plum); font:24px/1 system-ui; cursor:pointer; padding:0;
+}
+#find-open svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+#find-open { margin-left:auto; }
+#guide, #guide-manual {
+  color:#432f38; background:#fffbf8; width:min(580px,94vw);
+  border:1px solid #f2dce4; border-radius:24px; padding:18px;
+  box-shadow:0 12px 60px #37122533; box-sizing:border-box;
+}
+#guide[open] { display:flex; flex-direction:column; height:min(740px,86dvh); max-height:92dvh; gap:12px; overflow:hidden; }
+:is(#guide,#guide-manual)::backdrop { background:#381e2e75; backdrop-filter:blur(4px); }
+html:has(#guide[open]) { overflow:hidden; }
+.guide-head, .guide-row, .guide-actions { display:flex; align-items:center; gap:8px; }
+.guide-head { justify-content:space-between; }
+#guide-title { margin:0; font-size:21px; }
+#guide-query, #guide-manual input { border:1px solid #d9b5c3; border-radius:14px; background:white; padding:12px; width:100%; font:inherit; font-size:16px; min-height:48px; }
+#guide-kinds { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+#guide-kinds button, .guide-copy, #guide-manual button {
+  background:white; border:1px solid #ead2da; color:var(--plum); font:inherit;
+  font-size:14px; font-weight:600; border-radius:12px; min-height:44px; cursor:pointer;
+}
+#guide-kinds [aria-pressed=true] { background:var(--plum); color:white; border-color:var(--plum); }
+#guide-results { overflow-y:auto; overscroll-behavior:contain; }
+.guide-row { border-top:1px solid #efdee3; padding:4px; }
+.guide-row a { flex:1; display:grid; color:#432f38; padding:8px 0; text-decoration:none; font-size:16px; line-height:1.5; }
+.guide-row small { color:#825066; font-size:13px; }
+.guide-heart[aria-pressed=true] { background:#f9dce6; color:#ac2953; }
+#guide-status:not(:empty) { position:fixed; bottom:calc(96px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:140; background:#49343c; color:white; padding:9px 18px; border-radius:24px; pointer-events:none; }
+#guide-manual input { margin:12px 0; }
+.guide-korean { display:flex; flex-wrap:wrap; text-align:left; gap:4px 8px; align-items:center; background:transparent; border:0; color:#42614d; font:inherit; font-size:14px; min-height:44px; padding:5px 0; cursor:pointer; }
+.guide-korean span:last-child { font-size:12px; text-decoration:underline; text-underline-offset:3px; }
+.guide-copy { padding:6px 12px; }
+.meal-meta .guide-heart { margin-left:auto; }
+.spot-card, [data-meal-day] { scroll-margin-top:104px; }
+#checklist .check input { scroll-margin-top:165px; }
+:is(.spot-card,[data-meal-day]):focus { outline:2px solid #b86b87; outline-offset:2px; }
+@media(max-width:600px) {
+  .view-header:has(#find-open) { gap:6px; }
+  .view-header #find-open { margin-left:auto; }
+  .view-header #find-open ~ .language-switcher { margin-left:0; }
+}
+@media(max-width:360px) {
+  .view-header:has(#find-open) .brand { font-size:16px; gap:5px; }
+  .view-header:has(#find-open) { padding-inline:9px; }
+  #guide { padding:12px; }
+}

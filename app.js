@@ -947,11 +947,12 @@ dayLinks.forEach(button => {
   });
 });
 // Each day has its own address, #day-1 to #day-6, so a link can open a single day.
-function dayFromHash(){const m=/^#day-(\d+)$/.exec(location.hash);const i=m?Number(m[1])-1:-1;return days[i]?i:null}
-let active=0;function selectDay(i,focus=false){active=i;if(location.hash==='#journey'||/^#day-\d+$/.test(location.hash)){const hash='#day-'+(i+1);if(location.hash!==hash)history.replaceState(history.state,'',location.pathname+location.search+hash)}tabs.querySelectorAll('button').forEach((b,n)=>{b.setAttribute('aria-selected',String(n===i));b.tabIndex=n===i?0:-1});if(routeMap){routeMap.stop();routeMap.remove();routeMap=null;}panel.innerHTML=dayHTML(days[i],i);panel.setAttribute('aria-labelledby',`tab-${i}`);renderMap(days[i]);updateDates();updateDayLinks(i);updateDayTools(i);
+function dayFromHash(){const m=/^#day-(\d+)(?:-stop-\d+)?$/.exec(location.hash);const i=m?Number(m[1])-1:-1;return days[i]?i:null}
+let active=0;function selectDay(i,focus=false,fromURL=false){active=i;if(!fromURL && (location.hash==='#journey'||/^#day-\d+(-stop-\d+)?$/.test(location.hash))){const hash='#day-'+(i+1);if(location.hash!==hash)history.replaceState(history.state,'',location.pathname+location.search+hash)}tabs.querySelectorAll('button').forEach((b,n)=>{b.setAttribute('aria-selected',String(n===i));b.tabIndex=n===i?0:-1});if(routeMap){routeMap.stop();routeMap.remove();routeMap=null;}panel.innerHTML=dayHTML(days[i],i);panel.setAttribute('aria-labelledby',`tab-${i}`);renderMap(days[i]);updateDates();updateDayLinks(i);updateDayTools(i);
   const dayPDF = document.getElementById('print-day');
   dayPDF.href = 'print/day-' + (i + 1) + '.pdf?v=sparex3';
   dayPDF.querySelector('b').textContent = 'DAY ' + String(i + 1).padStart(2, '0') + ' 行程';
+  panel.dispatchEvent(new CustomEvent('dayrender', {detail:i}));
   if(focus)tabs.children[i].focus()}
 days.forEach((d,i)=>{const b=document.createElement('button');b.className='day-tab';b.id=`tab-${i}`;b.setAttribute('role','tab');b.setAttribute('aria-controls','day-panel');b.innerHTML=`<span>DAY 0${i+1}</span><b>${d.name}</b>`;b.onclick=()=>selectDay(i);b.onkeydown=e=>{let n;if(e.key==='ArrowRight')n=(active+1)%days.length;if(e.key==='ArrowLeft')n=(active+days.length-1)%days.length;if(e.key==='Home')n=0;if(e.key==='End')n=days.length-1;if(n!==undefined){e.preventDefault();selectDay(n,true)}};tabs.append(b)});
 const packingGroups = [
@@ -1286,14 +1287,14 @@ window.addEventListener('afterprint', () => {
     return;
   }
   list.querySelectorAll('details').forEach((d,i) => d.open = packingOpenBeforePrint[i]);
-  selectDay(active);
+  selectDay(active,false,true);
 });
 
 const departureDate='2027-04-02';
 function updateDates(){const base=new Date(departureDate+'T00:00:00Z');tabs.querySelectorAll('button').forEach((button,i)=>{const date=new Date(base.getTime()+i*86400000);button.querySelector('span').innerHTML=`<small>DAY 0${i+1}</small> <time>${date.getUTCMonth()+1}/${date.getUTCDate()}（${'日一二三四五六'[date.getUTCDay()]}）</time>`;});}
-selectDay(dayFromHash()??0);
+selectDay(dayFromHash()??0,false,true);
 
-document.addEventListener('pageviewchange',event=>{if(event.detail.view==='journey')selectDay(dayFromHash()??active);});
+document.addEventListener('pageviewchange',event=>{if(event.detail.view==='journey')selectDay(dayFromHash()??active,false,true);});
 
 // Calendar-day countdown uses Taiwan time, independent of the viewer's timezone.
 function daysUntilDeparture(now=new Date()){
