@@ -424,10 +424,28 @@
   }
   const opener = byId('find-open');
   opener.hidden = false;
+  // iOS keyboards can shrink only the visual viewport, leaving dvh unchanged.
+  const viewport = window.visualViewport;
+  function fitSearch() {
+    const height = viewport?.height ?? innerHeight;
+    dialog.classList.toggle('compact', height < 530);
+    dialog.style.setProperty('--visible-height', height + 'px');
+    dialog.style.setProperty('--visible-top', (viewport?.offsetTop ?? 0) + 'px');
+  }
+  dialog.addEventListener('close', () => {
+    (viewport || window).removeEventListener('resize', fitSearch);
+    viewport?.removeEventListener('scroll', fitSearch);
+  });
+  query.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) query.blur();
+  });
   opener.onclick = () => {
     render();
+    fitSearch();
+    (viewport || window).addEventListener('resize', fitSearch);
+    viewport?.addEventListener('scroll', fitSearch);
     dialog.showModal();
-    query.focus();
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) query.focus();
   };
   query.oninput = render;
   byId('guide-close').onclick = () => dialog.close();
