@@ -33,10 +33,11 @@
   async function copy(text) {
     try {
       await navigator.clipboard.writeText(text);
-      announce('已複製');
+      if (editor.open) byId('entry-feedback').textContent = '已複製';
+      else announce('已複製');
     } catch {
       const fallback = byId('guide-manual');
-      const input = fallback.querySelector('input');
+      const input = fallback.querySelector('textarea');
       input.value = text;
       fallback.showModal();
       input.select();
@@ -53,10 +54,164 @@
     ['호텔PJ','롯데면세점 명동본점','호텔PJ','김포공항 국제선','김포공항 국제선']
   ];
   const entries = [];
-  const schedule = days.map((day,i) => day.stops.map(([time,title,,place],n) => {
+  // One key per note keeps independent edits in other tabs intact.
+  const editor = byId('entry-editor');
+  const textarea = byId('entry-note');
+  const preview = byId('book-preview');
+  const notesOnly = byId('noted');
+  const includeNotes = byId('with-notes');
+  const exportButton = byId('preview-book');
+  const paper = byId('paper-content');
+  const notePrefix = 'bunny-seoul-notes-2027:';
+  let editing;
+  let selection = [];
+  function noteKey(entry) {
+    return notePrefix + (entry.kind === '行程' ? entry.title + ':' + entry.sub : entry.key);
+  }
+  function readNote(entry) {
+    try { return localStorage.getItem(noteKey(entry)) || ''; }
+    catch { return ''; }
+  }
+  function publicLink(entry) {
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = entry.href;
+    return url.href;
+  }
+  function details(entry, links = true) {
+    const lines = [tr(entry.sub)];
+    if (entry.kind === '清單') {
+      lines.push((entry.node.checked ? '☑ ' : '☐ ') + tr(entry.title));
+    } else {
+      lines.push(tr(entry.title), entry.korean, ...entry.description.map(tr));
+      if (links) lines.push(...entry.urls, publicLink(entry));
+    }
+    return lines.filter(Boolean).join('\n');
+  }
+  function edit(entry) {
+    editing = entry;
+    byId('entry-title').textContent = tr(entry.title);
+    byId('entry-info').textContent = details(entry);
+    byId('copy-destination').hidden = entry.kind === '清單';
+    byId('entry-feedback').textContent = '';
+    textarea.value = readNote(entry);
+    editor.showModal();
+    editor.scrollTop = 0;
+  }
+  function pencil(entry) {
+    const button = action('✎', () => edit(entry), 'book-pencil');
+    button.dataset.note = noteKey(entry);
+    button.classList.toggle('written', Boolean(readNote(entry)));
+    button.setAttribute('aria-label', tr('資訊與筆記')+' · '+tr(entry.title));
+    return button;
+  }
+  byId('copy-entry').onclick = () => copy(details(editing));
+  byId('copy-destination').onclick = () => copy(publicLink(editing));
+  byId('save-entry').onclick = () => {
+    const value = textarea.value.trim();
+    const key = noteKey(editing);
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+    } catch {
+      byId('entry-feedback').textContent = '無法儲存，請檢查瀏覽器空間。';
+      return;
+    }
+    editor.close();
+    document.querySelectorAll('[data-note]').forEach(btn => {
+      if (btn.dataset.note === key) btn.classList.toggle('written', Boolean(value));
+    });
+    if (dialog.open) {
+      const pos = results.scrollTop;
+      render();
+      results.scrollTop = pos;
+      const next = [...results.querySelectorAll('[data-note]')].find(btn => btn.dataset.note === key);
+      (next || notesOnly).focus({preventScroll:true});
+    }
+  };
+  notesOnly.onclick = () => {
+    notesOnly.setAttribute('aria-pressed', String(notesOnly.getAttribute('aria-pressed') !== 'true'));
+    render();
+  };
+  function updateSelection() {
+    exportButton.querySelector('b').textContent = selection.length;
+    exportButton.disabled = selection.length === 0;
+  }
+  function refreshPaper() {
+    paper.replaceChildren(...selection.map(entry => {
+      const row = element('article');
+      row.append(element('h3', tr(entry.kind)+' · '+tr(entry.sub)), element('p', details(entry,false).split('\n').slice(1).join('\n')));
+      if (entry.urls?.length) {
+        const links = element('div');
+        for (const url of entry.urls) {
+          const link = element('a',new URL(url,location.href).hostname);
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          links.append(link,' ');
+        }
+        row.append(links);
+      }
+      if (includeNotes.checked) {
+        const value = readNote(entry);
+        if (value) row.append(element('blockquote',value));
+      }
+      return row;
+    }));
+    paper.scrollTop = 0;
+  }
+  exportButton.onclick = () => {
+    includeNotes.checked = false;
+    refreshPaper();
+    preview.showModal();
+  };
+  includeNotes.onchange = refreshPaper;
+  byId('download-book').onclick = () => {
+    const text = selection.map((entry,i) =>
+      [details(entry),paper.children[i].querySelector('blockquote')?.textContent].filter(Boolean).join('\n')
+    ).join('\n\n────────────\n\n');
+    const link = element('a');
+    link.download = 'Seoul-2027.txt';
+    link.href = URL.createObjectURL(new Blob(['\uFEFF',text], {type:'text/plain;charset=utf-8'}));
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href),60000);
+  };
+  byId('print-book').onclick = () => {
+    // Use an isolated print document so site-wide print styles never add unrelated pages.
+    const frame = document.createElement('iframe');
+    frame.className = 'book-frame';
+    frame.setAttribute('aria-hidden','true');
+    frame.tabIndex = -1;
+    document.body.append(frame);
+    const doc = frame.contentDocument;
+    doc.title = 'Seoul 2027';
+    doc.documentElement.lang = document.documentElement.lang;
+    doc.head.append(element('style', `
+      @page { margin: 14mm; }
+      body { font: 11pt/1.55 sans-serif; color:#372b30; overflow-wrap:anywhere; }
+      article { break-inside:avoid; border-top:1px solid #c8b7bd; }
+      h3 { color:#803653; margin:10px 0 4px; }
+      p, blockquote { white-space:pre-wrap; margin:4px 0 12px; }
+      blockquote { border-left:3px solid #803653; padding-left:12px; }
+    `));
+    doc.body.append(element('h1','Seoul 2027'),paper.cloneNode(true));
+    frame.contentWindow.addEventListener('afterprint', () => frame.remove(), {once:true});
+    frame.contentWindow.print();
+    preview.addEventListener('close', () => frame.remove(), {once:true});
+  };
+  preview.addEventListener('close', () => paper.replaceChildren());
+
+  const schedule = days.map((day,i) => day.stops.map(([time,title,body,place],n) => {
+    const template = document.createElement('template');
+    template.innerHTML = body;
     const key = 'day-' + (i+1) + '-stop-' + (n+1);
     const entry = {key,kind:'行程',title,sub:'DAY 0'+(i+1)+' · '+time,
-      korean:names[i][n],extra:place,href:'#'+key};
+      korean:names[i][n],extra:place,
+      description:[template.content.textContent.trim(),day.transport[n]],
+      urls:[naver(place+' 서울'), ...[...template.content.querySelectorAll('a')].map(a=>a.href)],
+      href:'#'+key};
     entries.push(entry);
     return entry;
   }));
@@ -76,6 +231,8 @@
       if (dialog.open && current === '我的收藏') {
         const next = button.parentElement.nextElementSibling || button.parentElement.previousElementSibling;
         button.parentElement.remove();
+        selection = selection.filter(x => x !== entry);
+        updateSelection();
         if (!results.children.length) render();
         (next?.querySelector('button') || query).focus();
       }
@@ -104,25 +261,33 @@
         url.hash = entry.href;
         copy(url.href);
       },'guide-copy');
-      tools.append(heart(entry),link);
+      tools.append(heart(entry),pencil(entry),link);
       node.append(koreanButton(entry),tools);
     });
   }
   panel.addEventListener('dayrender', e => decorateDay(e.detail));
   decorateDay(active);
   function registerCards(selector,kind,href) {
-    document.querySelectorAll(selector).forEach(node => {
+    document.querySelectorAll(selector).forEach((node,index) => {
       const title = node.querySelector('h4,h3').firstChild.textContent.trim();
       const map = node.querySelector('a[href*="map.naver"]');
       const korean = decodeURIComponent(new URL(map.href).pathname.split('/').pop());
       const sub = node.querySelector('.eyebrow,.spot-transit').textContent;
-      const entry = {key:kind+':'+title,kind,href,title,korean,sub,node};
+      const time = node.querySelector('.meal-meta strong')?.textContent || '';
+      const entry = {key:kind+':'+title,kind,href:href+'-item-'+(index+1),title,korean,
+        sub:[sub,time].filter(Boolean).join(' · '),node,
+        description:[node.querySelector('.spot-hl, h3 + p')?.textContent || ''],
+        urls:[...node.querySelectorAll('a[href^="https:"]')].map(a=>a.href)};
+      const share = action('複製連結', () => copy(publicLink(entry)), 'guide-copy');
       entries.push(entry);
       if (kind === '景點') {
         const body = node.querySelector('.spot-body');
-        body.append(koreanButton(entry),heart(entry));
+        const tools = element('div','','guide-actions');
+        tools.append(heart(entry),pencil(entry),share);
+        body.append(koreanButton(entry),tools);
       } else {
-        node.querySelector('.meal-meta').append(heart(entry));
+        node.querySelector('.meal-meta').append(heart(entry),pencil(entry));
+        node.querySelector('.meal-actions').append(share);
       }
     });
   }
@@ -145,6 +310,12 @@
     });
   }
   function followStop() {
+    const card = entries.find(entry => entry.node && entry.kind !== '清單' && entry.href === location.hash);
+    if (card) {
+      if (card.kind === '美食') document.querySelector('[data-filter="all"]').click();
+      reveal(card.node);
+      return;
+    }
     const match = /^#day-(\d+)-stop-(\d+)$/.exec(location.hash);
     if (match && Number(match[1]) === active+1) reveal(panel.querySelectorAll('.stop')[Number(match[2])-1]);
   }
@@ -152,14 +323,14 @@
   followStop();
   function openResult(entry) {
     dialog.close();
-    if (entry.kind === '美食') document.querySelector('[data-filter="all"]').click();
+
     if (entry.kind === '清單') {
       packSearch.value = '';
       packStatus = 'all';
       filterPacking(true);
       entry.node.closest('details').open = true;
     }
-    if (entry.node) reveal(entry.node);
+    if (entry.kind === '清單') reveal(entry.node);
   }
   let current = '全部';
   const kinds = ['全部','我的收藏','行程','景點','美食','清單'];
@@ -173,10 +344,14 @@
     buttons.forEach((btn,i) => btn.setAttribute('aria-pressed',String(kinds[i] === current)));
     const needle = normalize(query.value);
     const fragment = document.createDocumentFragment();
+    selection = [];
+    const onlyNotes = notesOnly.getAttribute('aria-pressed') === 'true';
     for (const entry of entries) {
       if (current === '我的收藏' ? !saved.has(entry.key) : current !== '全部' && current !== entry.kind) continue;
+      const note = readNote(entry);
+      if (onlyNotes && !note) continue;
       const fields = [entry.title,entry.sub,entry.extra,entry.korean].filter(Boolean);
-      if (needle && !fields.some(text => normalize(text).includes(needle) || normalize(tr(text)).includes(needle))) continue;
+      if (needle && !normalize(note).includes(needle) && !fields.some(text => normalize(text).includes(needle) || normalize(tr(text)).includes(needle))) continue;
       const row = element('div','','guide-row');
       const link = element('a');
       link.href = entry.href;
@@ -186,11 +361,15 @@
       const meta = element('small');
       meta.append(element('span',entry.kind),' · ',element('span',entry.sub));
       link.append(meta,element('strong',entry.title));
+      selection.push(entry);
       row.append(link);
       if (entry.kind !== '清單') row.append(heart(entry));
+      row.append(pencil(entry));
       fragment.append(row);
     }
+    updateSelection();
     if (!fragment.children.length) fragment.append(element('p',
+      onlyNotes && !entries.some(readNote) ? '尚無筆記，點鉛筆即可新增。' :
       current === '我的收藏' && !saved.size ? '點愛心就能把地點收藏在這裡。' : '找不到相符項目'));
     results.replaceChildren(fragment);
     results.scrollTop = 0;

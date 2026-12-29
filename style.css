@@ -582,3 +582,4 @@ h3 .flag{margin-left:4px;vertical-align:-3px}
 @media print { .flight-tools, .flight-links, .flight-clock, .airport-jump { display:none !important; } }
 @media print { .pack-tools, .pack-empty { display:none !important; } }
 @media print { #guide, #guide-manual, #guide-status, #find-open, .guide-heart, .guide-copy, .guide-actions, .guide-korean { display:none !important; } }
+@media print { .book-frame, .book-dialog, .book-pencil, .guide-actions { display:none!important; } }
